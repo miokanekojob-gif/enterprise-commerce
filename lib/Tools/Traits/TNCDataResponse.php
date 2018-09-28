@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace daita\Traits;
 
 
+use JsonSerializable;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 
@@ -60,7 +61,17 @@ trait TNCDataResponse {
 				'status' => 1
 			];
 
-		return new DataResponse($data, Http::STATUS_CREATED);
+		return new DataResponse($data, Http::STATUS_OK);
+	}
+
+
+	/**
+	 * @param JsonSerializable $result
+	 *
+	 * @return DataResponse
+	 */
+	private function directSuccess(JsonSerializable $result): DataResponse {
+		return new DataResponse($result, Http::STATUS_OK);
 	}
 
 }

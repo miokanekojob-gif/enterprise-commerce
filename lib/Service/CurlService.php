@@ -34,6 +34,7 @@ use daita\Model\Request;
 use OCA\Social\Exceptions\APIRequestException;
 use OCA\Social\Exceptions\InvalidAccessTokenException;
 use OCA\Social\Exceptions\MovedPermanentlyException;
+use OCA\Social\Model\Service;
 use OCA\Social\Model\ServiceAccount;
 
 class CurlService {
@@ -44,7 +45,7 @@ class CurlService {
 
 
 	/**
-	 * CurlService constructor.
+	 * ClientCurlService constructor.
 	 *
 	 * @param MiscService $miscService
 	 */
@@ -54,51 +55,53 @@ class CurlService {
 
 
 	/**
-	 * @param ServiceAccount $account
 	 * @param Request $request
-	 * @param bool $authed
 	 *
 	 * @return array
+	 * @throws APIRequestException
 	 * @throws InvalidAccessTokenException
 	 * @throws MovedPermanentlyException
-	 * @throws APIRequestException
 	 */
-	public function request(ServiceAccount $account, Request $request, bool $authed = true) {
+	public function request(Request $request): array {
 
-		$curl = $this->initRequest($account, $request, $authed);
+		$curl = $this->initRequest($request);
+
 		$this->initRequestPost($curl, $request);
 		$this->initRequestPut($curl, $request);
 		$this->initRequestDelete($curl, $request);
 
 		$result = curl_exec($curl);
 		$code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
 		$this->parseRequestResultCode301($code);
-		$this->parseRequestResultCode401($code);
+//		$this->parseRequestResultCode401($code);
 		$this->parseRequestResultCode404($code);
 //		$this->parseRequestResultCode503($code);
 //		$this->parseRequestResultCode500($code);
 //		$this->parseRequestResult($result);
+		$ret = json_decode($result, true);
+		if (!is_array($ret)) {
+			$ret = ['_result' => $result];
+		}
 
-		return json_decode($result, true);
+		$ret['_address'] = $request->getAddress();
+		$ret['_code'] = $code;
+
+		return $ret;
 	}
 
 
 	/**
-	 * @param ServiceAccount $account
 	 * @param Request $request
-	 * @param bool $authed
 	 *
 	 * @return resource
 	 */
-	private function initRequest(ServiceAccount $account, Request $request, bool $authed) {
+	private function initRequest(Request $request) {
 
-		$curl = $this->generateCurlRequest($account, $request);
-		$headers = [];
+		$curl = $this->generateCurlRequest($request);
+		$headers = $request->getHeaders();
 
-		if ($authed) {
-			$headers[] = 'Authorization: Bearer ' . $account->getAuth('token');
-		}
-
+		$headers[] = 'Accept: application/ld+json; profile="https://www.w3.org/ns/activitystreams"';
 
 		curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, 10);
 		curl_setopt($curl, CURLOPT_TIMEOUT, 20);
@@ -111,14 +114,12 @@ class CurlService {
 
 
 	/**
-	 * @param ServiceAccount $account
 	 * @param Request $request
 	 *
 	 * @return resource
 	 */
-	private function generateCurlRequest(ServiceAccount $account, Request $request) {
-		$service = $account->getService();
-		$url = 'https://' . $service->getAddress() . $request->getParsedUrl();
+	private function generateCurlRequest(Request $request) {
+		$url = 'https://' . $request->getAddress() . $request->getParsedUrl();
 
 		if ($request->getType() !== Request::TYPE_GET) {
 			$curl = curl_init($url);
@@ -183,16 +184,6 @@ class CurlService {
 		}
 	}
 
-	/**
-	 * @param int $code
-	 *
-	 * @throws InvalidAccessTokenException
-	 */
-	private function parseRequestResultCode401($code) {
-		if ($code === 401) {
-			throw new InvalidAccessTokenException('401 Access Token Invalid');
-		}
-	}
 
 	/**
 	 * @param int $code
