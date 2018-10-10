@@ -23,6 +23,9 @@
 import Vue from 'vue'
 import App from './App'
 
+import store from './store';
+
+
 Vue.prototype.t = t
 Vue.prototype.n = n
 Vue.prototype.OC = OC
@@ -30,5 +33,6 @@ Vue.prototype.OCA = OCA
 
 /* eslint-disable-next-line no-new */
 new Vue({
-  render: h => h(App)
+  render: h => h(App),
+    store: store
 }).$mount('#content')
