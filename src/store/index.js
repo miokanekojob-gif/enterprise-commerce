@@ -24,20 +24,18 @@
 import Vue from 'vue';
 import Vuex from 'vuex';
 import timeline from './timeline';
+import account from './account';
+import settings from './settings';
 
 Vue.use(Vuex)
 
 const debug = process.env.NODE_ENV !== 'production';
 
-const mutations = {
-
-};
-
 export default new Vuex.Store({
 	modules: {
-		timeline
+		timeline,
+		account,
+		settings
 	},
 	strict: debug,
-
-	mutations
 });

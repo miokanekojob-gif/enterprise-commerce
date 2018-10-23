@@ -19,12 +19,25 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  *
  */
+import "@babel/polyfill";
 
 import Vue from 'vue'
+import {sync} from 'vuex-router-sync';
+
 import App from './App'
-
 import store from './store';
+import router from './router';
 
+sync(store, router);
+
+// CSP config for webpack dynamic chunk loading
+// eslint-disable-next-line
+__webpack_nonce__ = btoa(OC.requestToken)
+
+// Correct the root of the app for chunk loading
+// OC.linkTo matches the apps folders
+// eslint-disable-next-line
+__webpack_public_path__ = OC.linkTo('social', 'js/')
 
 Vue.prototype.t = t
 Vue.prototype.n = n
@@ -33,6 +46,7 @@ Vue.prototype.OCA = OCA
 
 /* eslint-disable-next-line no-new */
 new Vue({
-  render: h => h(App),
+	router: router,
+	render: h => h(App),
     store: store
-}).$mount('#content')
+}).$mount('#vue-content')
