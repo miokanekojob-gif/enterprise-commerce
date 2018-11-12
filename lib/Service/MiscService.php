@@ -27,7 +27,9 @@ declare(strict_types=1);
  *
  */
 
+
 namespace OCA\Social\Service;
+
 
 use Exception;
 use OC\User\NoUserException;
@@ -35,6 +37,12 @@ use OCA\Social\AppInfo\Application;
 use OCP\ILogger;
 use OCP\IUserManager;
 
+
+/**
+ * Class MiscService
+ *
+ * @package OCA\Social\Service
+ */
 class MiscService {
 
 
@@ -68,47 +76,6 @@ class MiscService {
 		);
 
 		$this->logger->log($level, $message, $data);
-	}
-
-
-	/**
-	 * @param array $keys
-	 * @param array $arr
-	 *
-	 * @throws Exception
-	 */
-	public function mustContains(array $keys, array $arr) {
-		foreach ($keys as $key) {
-			if (!array_key_exists($key, $arr)) {
-				throw new Exception('missing elements');
-			}
-		}
-	}
-
-	public static function noEndSlash($path) {
-		if (substr($path, -1) === '/') {
-			$path = substr($path, 0, -1);
-		}
-
-		return $path;
-	}
-
-
-	/**
-	 * @param string $path
-	 */
-	public function formatPath(string &$path) {
-		if ($path === '') {
-			return;
-		}
-
-		if (substr($path, 0, 1) === '/') {
-			$path = substr($path, 1);
-		}
-
-		if (substr($path, -1) !== '/') {
-			$path .= '/';
-		}
 	}
 
 
