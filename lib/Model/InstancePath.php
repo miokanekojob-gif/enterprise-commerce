@@ -33,10 +33,13 @@ namespace OCA\Social\Model;
 use daita\MySmallPhpTools\Traits\TArrayTools;
 use JsonSerializable;
 
+
+/**
+ * Class InstancePath
+ *
+ * @package OCA\Social\Model
+ */
 class InstancePath implements JsonSerializable {
-
-
-	const INBOX = 1;
 
 
 	use TArrayTools;
@@ -45,13 +48,9 @@ class InstancePath implements JsonSerializable {
 	/** @var string */
 	private $uri = '';
 
-	/** @var int */
-	private $type;
 
-
-	public function __construct(string $uri, $type = 0) {
+	public function __construct(string $uri) {
 		$this->uri = $uri;
-		$this->type = $type;
 	}
 
 
@@ -62,44 +61,22 @@ class InstancePath implements JsonSerializable {
 		return $this->uri;
 	}
 
-	/**
-	 * @param string $uri
-	 *
-	 * @return InstancePath
-	 */
-	public function setUri(string $uri): InstancePath {
-		$this->uri = $uri;
-
-		return $this;
-	}
-
 
 	/**
-	 * @return int
+	 * @return string
 	 */
-	public function getType(): int {
-		return $this->type;
+	public function getPath(): string {
+		$info = parse_url($this->uri);
+
+		return $this->get('path', $info, '');
 	}
-
-	/**
-	 * @param int $type
-	 *
-	 * @return InstancePath
-	 */
-	public function setType(int $type): InstancePath {
-		$this->type = $type;
-
-		return $this;
-	}
-
 
 	/**
 	 * @return array
 	 */
 	public function jsonSerialize(): array {
 		return [
-			'uri'  => $this->getUri(),
-			'type' => $this->getType()
+			'uri' => $this->getUri()
 		];
 	}
 
