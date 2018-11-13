@@ -32,6 +32,7 @@ namespace OCA\Social\Db;
 
 use daita\MySmallPhpTools\Traits\TArrayTools;
 use OCA\Social\Model\ActivityPub\Note;
+use OCA\Social\Model\Post;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 
 class NotesRequestBuilder extends CoreRequestBuilder {
@@ -76,7 +77,7 @@ class NotesRequestBuilder extends CoreRequestBuilder {
 
 		/** @noinspection PhpMethodParametersCountMismatchInspection */
 		$qb->select(
-			'sn.id', 'sn.to', 'sn.to_array', 'sn.cc', 'sn.bcc', 'sn.content', 'sn_summary',
+			'sn.id', 'sn.to', 'sn.to_array', 'sn.cc', 'sn.bcc', 'sn.content', 'sn.summary',
 			'sn.published', 'sn.attributed_to', 'sn.in_reply_to', 'sn.creation'
 		)
 		   ->from(self::TABLE_SERVER_NOTES, 'sn');
@@ -110,14 +111,38 @@ class NotesRequestBuilder extends CoreRequestBuilder {
 		$note->setId($data['id'])
 			 ->setTo($data['to'])
 			 ->setToArray(json_decode($data['to_array'], true))
-			 ->setCc(json_decode($data['cc'], true))
-			 ->setBcc(json_decode($data['bcc']));
+			 ->setCcArray(json_decode($data['cc'], true))
+			 ->setBccArray(json_decode($data['bcc']))
+			 ->setPublished($data['published']);
 		$note->setContent($data['content'])
-			 ->setPublished($data['published'])
 			 ->setAttributedTo($data['attributed_to'])
 			 ->setInReplyTo($data['in_reply_to']);
 
 		return $note;
+	}
+
+
+	/**
+	 * @param array $data
+	 *
+	 * @return Post
+	 */
+	protected function parsePostsSelectSql($userId, $data): Note {
+		$post = new Post($userId);
+
+		$post->setContent($data['content']);
+
+//		$note->setId($data['id'])
+//			 ->setTo($data['to'])
+//			 ->setToArray(json_decode($data['to_array'], true))
+//			 ->setCc(json_decode($data['cc'], true))
+//			 ->setBcc(json_decode($data['bcc']));
+//		$note->setContent($data['content'])
+//			 ->setPublished($data['published'])
+//			 ->setAttributedTo($data['attributed_to'])
+//			 ->setInReplyTo($data['in_reply_to']);
+
+		return $post;
 	}
 
 }
