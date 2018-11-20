@@ -27,13 +27,32 @@ declare(strict_types=1);
  *
  */
 
+
 namespace OCA\Social\Service;
 
 
 use OCA\Social\Model\ActivityPub\ACore;
 
+
+/**
+ * Interface ICoreService
+ *
+ * @package OCA\Social\Service
+ */
 interface ICoreService {
 
-	public function save(ACore $core);
+
+	/**
+	 * @param ACore $item
+	 */
+	public function parse(ACore $item);
+
+
+	/**
+	 * @param ACore $item
+	 */
+	public function delete(ACore $item);
+
 
 }
+
