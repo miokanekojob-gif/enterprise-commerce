@@ -24,13 +24,13 @@
 	<div class="user-entry">
 		<div class="entry-content">
 			<div class="user-avatar">
-				<avatar :size="32" :user="item.id" />
+				<avatar :size="32" :user="item.account" />
 			</div>
 			<div class="user-details">
-				<router-link :to="{ name: 'profile', params: { account: item.id }}">
-					<span class="post-author">{{ item.displayName }}</span>
+				<router-link :to="{ name: 'profile', params: { account: item.account }}">
+					<span class="post-author">{{ item.preferredUsername }}</span>
 				</router-link>
-				<p class="user-description">{{ item.description }}</p>
+				<p class="user-description">{{ item.account }}</p>
 			</div>
 			<button v-if="item.following" class="icon-checkmark-color">Following</button>
 			<button v-else class="primary">Follow</button>
