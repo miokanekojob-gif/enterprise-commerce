@@ -32,6 +32,7 @@ namespace OCA\Social\Service\ActivityPub;
 
 
 use OCA\Social\Model\ActivityPub\ACore;
+use OCA\Social\Service\ImportService;
 
 
 /**
@@ -43,18 +44,43 @@ interface ICoreService {
 
 
 	/**
+	 * Freshly imported item can be processed/parsed on incoming Request.
+	 *
 	 * @param ACore $item
+	 * @param ImportService $importService
 	 */
-	public function parse(ACore $item);
+	public function processIncomingRequest(ACore $item, ImportService $importService);
 
 
 	/**
+	 * Freshly imported item can be processed/parsed on result of outgoing request.
+	 *
+	 * @param ACore $item
+	 * @param ImportService $importService
+	 */
+	public function processResult(ACore $item, ImportService $importService);
+
+
+	/**
+	 * When an activity is triggered by an 'Model\ActivityPub\Activity' model.
+	 *
+	 * @param ACore $activity
+	 * @param ACore $item
+	 */
+	public function activity(ACore $activity, ACore $item);
+
+
+	/**
+	 * Save the current item.
+	 *
 	 * @param ACore $item
 	 */
 	public function save(ACore $item);
 
 
 	/**
+	 * Delete the current item.
+	 *
 	 * @param ACore $item
 	 */
 	public function delete(ACore $item);
