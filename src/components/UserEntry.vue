@@ -29,22 +29,19 @@
 				<avatar v-else :url="avatarUrl" />
 			</div>
 			<div class="user-details">
-				<router-link v-if="item.local" :to="{ name: 'profile', params: { account: item.preferredUsername }}">
-					<span class="post-author">{{ item.preferredUsername }}</span>
+				<router-link v-if="!serverData.public" :to="{ name: 'profile', params: { account: item.local ? item.preferredUsername : item.account }}">
+					<span class="post-author">{{ item.name }}</span>
+					<span class="user-description">{{ item.account }}</span>
 				</router-link>
 				<a v-else :href="item.id" target="_blank"
-					rel="noreferrer">{{ item.name }} <span class="user-description">{{ item.account }}</span></a>
+					rel="noreferrer">
+					<span class="post-author">{{ item.name }}</span>
+					<span class="user-description">{{ item.account }}</span>
+				</a>
 				<!-- TODO check where the html is coming from to avoid security issues -->
 				<p v-html="item.summary" />
 			</div>
-			<template v-if="!serverData.public && cloudId !== item.account">
-				<button v-if="item.details && item.details.following" :class="{'icon-loading-small': followLoading}"
-					@click="unfollow()"
-					@mouseover="followingText=t('social', 'Unfollow')" @mouseleave="followingText=t('social', 'Following')">
-				<span><span class="icon-checkmark" />{{ followingText }}</span></button>
-				<button v-else-if="item.details" :class="{'icon-loading-small': followLoading}" class="primary"
-					@click="follow"><span>{{ t('social', 'Follow') }}</span></button>
-			</template>
+			<follow-button :account="item.account" />
 		</div>
 	</div>
 </template>
@@ -53,10 +50,12 @@
 import { Avatar } from 'nextcloud-vue'
 import follow from '../mixins/follow'
 import currentUser from '../mixins/currentUserMixin'
+import FollowButton from './FollowButton'
 
 export default {
 	name: 'UserEntry',
 	components: {
+		FollowButton,
 		Avatar
 	},
 	mixins: [
