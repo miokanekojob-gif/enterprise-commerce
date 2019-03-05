@@ -47,6 +47,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class NoteCreate extends Base {
 
+
 	/** @var ConfigService */
 	private $configService;
 

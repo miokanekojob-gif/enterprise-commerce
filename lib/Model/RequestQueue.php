@@ -140,6 +140,16 @@ class RequestQueue implements JsonSerializable {
 		return $this;
 	}
 
+	/**
+	 * @return RequestQueue
+	 */
+	public function resetToken(): RequestQueue {
+		$uuid = $this->uuid();
+		$this->setToken($uuid);
+
+		return $this;
+	}
+
 
 	/**
 	 * @return string
@@ -159,17 +169,6 @@ class RequestQueue implements JsonSerializable {
 		return $this;
 	}
 
-
-	/**
-	 * @return RequestQueue
-	 */
-	public function resetToken(): RequestQueue {
-		$uuid = $this->uuid();
-
-		$this->setToken($uuid);
-
-		return $this;
-	}
 
 	/**
 	 * @return string
