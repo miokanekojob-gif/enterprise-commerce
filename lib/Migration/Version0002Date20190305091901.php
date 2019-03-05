@@ -91,9 +91,10 @@ class Version0002Date20190305091901 extends SimpleMigrationStep {
 
 			$table = $schema->getTable($tableName);
 
-			$prim = $this->getPrimField($field);
-			$table->addColumn($prim, Type::STRING, ['notnull' => false, 'length' => 255]);
-			$table->setPrimaryKey([$prim]);
+			$prim = self::getPrimField($field);
+			if (!$table->hasColumn($prim)) {
+				$table->addColumn($prim, Type::STRING, ['notnull' => false, 'length' => 255]);
+			}
 		}
 
 		return $schema;
@@ -110,11 +111,30 @@ class Version0002Date20190305091901 extends SimpleMigrationStep {
 		foreach (self::$setAsKeys as $edit) {
 			list($tableName, $field) = $edit;
 
-			$prim = $this->getPrimField($field);
+			$prim = self::getPrimField($field);
 			$qb = $this->connection->getQueryBuilder();
-			$qb->update($tableName)
-			   ->set($prim, $qb->createFunction('SHA2(' . $field . ', 512)'))
-			   ->execute();
+
+			/** @noinspection PhpMethodParametersCountMismatchInspection */
+			$qb->select('t.' . $field)
+			   ->from($tableName, 't');
+
+			$cursor = $qb->execute();
+			while ($data = $cursor->fetch()) {
+				$id = $data[$field];
+				$hash = hash('sha512', $id);
+				$update = $this->connection->getQueryBuilder();
+				$update->update($tableName);
+				$update->set($prim, $update->createNamedParameter($hash));
+				$update->where(
+					$qb->expr()
+					   ->eq($field, $update->createNamedParameter($id))
+				);
+				$update->execute();
+
+				$update->execute();
+			}
+			$cursor->closeCursor();
+
 		}
 	}
 
@@ -124,8 +144,9 @@ class Version0002Date20190305091901 extends SimpleMigrationStep {
 	 *
 	 * @return string
 	 */
-	private function getPrimField(string $field): string {
+	public static function getPrimField(string $field): string {
 		return $field . '_prim';
 	}
+
 }
 
