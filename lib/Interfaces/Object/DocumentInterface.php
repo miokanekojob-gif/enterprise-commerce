@@ -32,6 +32,7 @@ namespace OCA\Social\Interfaces\Object;
 
 
 use OCA\Social\Db\CacheDocumentsRequest;
+use OCA\Social\Exceptions\CacheDocumentDoesNotExistException;
 use OCA\Social\Exceptions\ItemNotFoundException;
 use OCA\Social\Interfaces\IActivityPubInterface;
 use OCA\Social\Model\ActivityPub\ACore;
@@ -43,10 +44,10 @@ class DocumentInterface implements IActivityPubInterface {
 
 
 	/** @var CacheDocumentsRequest */
-	private $cacheDocumentsRequest;
+	protected $cacheDocumentsRequest;
 
 	/** @var MiscService */
-	private $miscService;
+	protected $miscService;
 
 
 	/**
@@ -100,7 +101,21 @@ class DocumentInterface implements IActivityPubInterface {
 	 */
 	public function save(ACore $item) {
 		/** @var Document $item */
-		$this->cacheDocumentsRequest->save($item);
+		if ($item->getParent()) {
+			$item->setParentId(
+				$item->getParent()
+					 ->getId()
+			);
+		}
+
+		try {
+			$this->cacheDocumentsRequest->getById($item->getId());
+			$this->cacheDocumentsRequest->update($item);
+		} catch (CacheDocumentDoesNotExistException $e) {
+			if (!$this->cacheDocumentsRequest->isDuplicate($item)) {
+				$this->cacheDocumentsRequest->save($item);
+			}
+		}
 	}
 
 
