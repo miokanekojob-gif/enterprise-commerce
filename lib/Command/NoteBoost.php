@@ -34,13 +34,9 @@ namespace OCA\Social\Command;
 use Exception;
 use OC\Core\Command\Base;
 use OCA\Social\Service\AccountService;
-use OCA\Social\Service\ActivityService;
 use OCA\Social\Service\BoostService;
-use OCA\Social\Service\ConfigService;
-use OCA\Social\Service\CurlService;
 use OCA\Social\Service\MiscService;
 use OCA\Social\Service\NoteService;
-use OCA\Social\Service\PostService;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -54,13 +50,6 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class NoteBoost extends Base {
 
-
-	/** @var ConfigService */
-	private $configService;
-
-	/** @var ActivityService */
-	private $activityService;
-
 	/** @var NoteService */
 	private $noteService;
 
@@ -70,12 +59,6 @@ class NoteBoost extends Base {
 	/** @var BoostService */
 	private $boostService;
 
-	/** @var PostService */
-	private $postService;
-
-	/** @var CurlService */
-	private $curlService;
-
 	/** @var MiscService */
 	private $miscService;
 
@@ -83,29 +66,20 @@ class NoteBoost extends Base {
 	/**
 	 * NoteBoost constructor.
 	 *
-	 * @param ActivityService $activityService
 	 * @param AccountService $accountService
 	 * @param NoteService $noteService
 	 * @param BoostService $boostService
-	 * @param PostService $postService
-	 * @param CurlService $curlService
-	 * @param ConfigService $configService
 	 * @param MiscService $miscService
 	 */
 	public function __construct(
-		ActivityService $activityService, AccountService $accountService,
-		NoteService $noteService, BoostService $boostService, PostService $postService,
-		CurlService $curlService, ConfigService $configService, MiscService $miscService
+		AccountService $accountService, NoteService $noteService, BoostService $boostService,
+		MiscService $miscService
 	) {
 		parent::__construct();
 
-		$this->activityService = $activityService;
 		$this->noteService = $noteService;
 		$this->boostService = $boostService;
 		$this->accountService = $accountService;
-		$this->postService = $postService;
-		$this->curlService = $curlService;
-		$this->configService = $configService;
 		$this->miscService = $miscService;
 	}
 
@@ -116,8 +90,8 @@ class NoteBoost extends Base {
 	protected function configure() {
 		parent::configure();
 		$this->setName('social:note:boost')
-			 ->addArgument('userid', InputArgument::REQUIRED, 'userId of the author')
-			 ->addArgument('note', InputArgument::REQUIRED, 'Note to boost')
+			 ->addArgument('user_id', InputArgument::REQUIRED, 'userId of the author')
+			 ->addArgument('note_id', InputArgument::REQUIRED, 'Note to boost')
 			 ->addOption('unboost', '', InputOption::VALUE_NONE, 'Unboost')
 			 ->setDescription('Boost a note');
 	}
@@ -130,8 +104,8 @@ class NoteBoost extends Base {
 	 * @throws Exception
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output) {
-		$userId = $input->getArgument('userid');
-		$noteId = $input->getArgument('note');
+		$userId = $input->getArgument('user_id');
+		$noteId = $input->getArgument('note_id');
 
 		$actor = $this->accountService->getActorFromUserId($userId);
 		$this->noteService->setViewer($actor);

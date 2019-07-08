@@ -34,6 +34,7 @@ use daita\MySmallPhpTools\Traits\TStringTools;
 use Exception;
 use OCA\Social\AP;
 use OCA\Social\Db\StreamRequest;
+use OCA\Social\Exceptions\ItemNotFoundException;
 use OCA\Social\Exceptions\ItemUnknownException;
 use OCA\Social\Exceptions\SocialAppConfigException;
 use OCA\Social\Exceptions\StreamNotFoundException;
@@ -134,6 +135,12 @@ class BoostService {
 		$announce->setRequestToken($this->uuid());
 
 		$interface = AP::$activityPub->getInterfaceFromType(Announce::TYPE);
+		// TODO: check that announce does not exist already ?
+//		try {
+//			return $interface->getItem($announce);
+//		} catch (ItemNotFoundException $e) {
+//		}
+
 		$interface->save($announce);
 
 		$this->streamActionService->setActionBool($actor->getId(), $postId, 'boosted', true);
