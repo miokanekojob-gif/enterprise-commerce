@@ -77,12 +77,12 @@ class ActorsRequestBuilder extends CoreRequestBuilder {
 
 		/** @noinspection PhpMethodParametersCountMismatchInspection */
 		$qb->select(
-			'sa.id', 'sa.user_id', 'sa.preferred_username', 'sa.name', 'sa.summary',
-			'sa.public_key', 'sa.avatar_version', 'sa.private_key', 'sa.creation'
+			'a.id', 'a.id_prim', 'a.user_id', 'a.preferred_username', 'a.name', 'a.summary',
+			'a.public_key', 'a.avatar_version', 'a.private_key', 'a.creation'
 		)
-		   ->from(self::TABLE_ACTORS, 'sa');
+		   ->from(self::TABLE_ACTORS, 'a');
 
-		$this->defaultSelectAlias = 'sa';
+		$this->defaultSelectAlias = 'a';
 
 		return $qb;
 	}
