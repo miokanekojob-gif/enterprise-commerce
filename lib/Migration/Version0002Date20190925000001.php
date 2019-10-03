@@ -154,7 +154,7 @@ class Version0002Date20190925000001 extends SimpleMigrationStep {
 		$update->set('stream_id_prim', $update->createNamedParameter(hash('sha512', $streamId)));
 		$update->set('liked', $update->createNamedParameter($liked));
 		$update->set('boosted', $update->createNamedParameter($boosted));
-		$update->setValue('replied', $update->createNamedParameter($replied));
+		$update->set('replied', $update->createNamedParameter($replied));
 
 		$expr = $update->expr();
 		$update->where($expr->eq('id', $update->createNamedParameter($id)));
