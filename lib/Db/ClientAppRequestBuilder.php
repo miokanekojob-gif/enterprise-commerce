@@ -34,7 +34,7 @@ namespace OCA\Social\Db;
 use daita\MySmallPhpTools\Exceptions\RowNotFoundException;
 use daita\MySmallPhpTools\Traits\TArrayTools;
 use OCA\Social\Exceptions\ClientAppDoesNotExistException;
-use OCA\Social\Model\ActivityStream\ClientApp;
+use OCA\Social\Model\Client\ClientApp;
 
 
 /**
@@ -55,7 +55,7 @@ class ClientAppRequestBuilder extends CoreRequestBuilder {
 	 */
 	protected function getClientAppInsertSql(): SocialQueryBuilder {
 		$qb = $this->getQueryBuilder();
-		$qb->insert(self::TABLE_CLIENT_APP);
+		$qb->insert(self::TABLE_CLIENT);
 
 		return $qb;
 	}
@@ -68,7 +68,7 @@ class ClientAppRequestBuilder extends CoreRequestBuilder {
 	 */
 	protected function getClientAppUpdateSql(): SocialQueryBuilder {
 		$qb = $this->getQueryBuilder();
-		$qb->update(self::TABLE_CLIENT_APP);
+		$qb->update(self::TABLE_CLIENT);
 
 		return $qb;
 	}
@@ -84,13 +84,13 @@ class ClientAppRequestBuilder extends CoreRequestBuilder {
 
 		/** @noinspection PhpMethodParametersCountMismatchInspection */
 		$qb->select(
-			'ca.id', 'ca.name', 'ca.website', 'ca.redirect_uri', 'ca.client_id', 'ca.client_secret',
-			'ca.creation'
+			'cl.id', 'cl.name', 'cl.website', 'cl.redirect_uris', 'cl.client_id', 'cl.client_secret',
+			'cl.scopes', 'cl.creation'
 		)
-		   ->from(self::TABLE_CLIENT_APP, 'ca');
+		   ->from(self::TABLE_CLIENT, 'cl');
 
-		$this->defaultSelectAlias = 'ca';
-		$qb->setDefaultSelectAlias('ca');
+		$this->defaultSelectAlias = 'cl';
+		$qb->setDefaultSelectAlias('cl');
 
 		return $qb;
 	}
@@ -103,7 +103,7 @@ class ClientAppRequestBuilder extends CoreRequestBuilder {
 	 */
 	protected function getClientAppDeleteSql(): SocialQueryBuilder {
 		$qb = $this->getQueryBuilder();
-		$qb->delete(self::TABLE_CLIENT_APP);
+		$qb->delete(self::TABLE_CLIENT);
 
 		return $qb;
 	}
