@@ -20,15 +20,15 @@
  *
  */
 
-import PopoverMenu from '@nextcloud/vue/dist/Components/PopoverMenu'
+import NcPopoverMenu from '@nextcloud/vue/dist/Components/NcPopoverMenu.js'
 
 export default {
 	components: {
-		PopoverMenu
+		NcPopoverMenu,
 	},
 	data() {
 		return {
-			menuOpened: false
+			menuOpened: false,
 		}
 	},
 	methods: {
@@ -37,6 +37,6 @@ export default {
 		},
 		hidePopoverMenu() {
 			this.menuOpened = false
-		}
-	}
+		},
+	},
 }
