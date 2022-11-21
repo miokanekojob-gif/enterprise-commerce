@@ -22,5 +22,7 @@
  *
  */
 
+\OCP\Util::addScript('social', 'social-oauth');
+?>
 
-\OCP\Util::addScript('social', 'social-oauth2');
+<div id="social-oauth2"></div>
